@@ -9,7 +9,13 @@ use std::{num::ParseIntError, str::FromStr};
 pub fn part1() -> Result<u64, Box<dyn Error>> {
     let input = read("inputs/day1.txt")?;
 
-    Ok(top3_product(input))
+    Ok(first3_product(input, |count| Reverse(count)))
+}
+
+pub fn part2() -> Result<u64, Box<dyn Error>> {
+    let input = read("inputs/day1.txt")?;
+
+    Ok(first3_product(input, |count| count))
 }
 
 fn read<P>(filename: P) -> Result<Vec<u64>, Box<dyn Error>>
@@ -21,8 +27,12 @@ where
     Ok(parse(input.as_str())?)
 }
 
-fn top3_product(values: Vec<u64>) -> u64 {
-    ordered_by_count(values)[..3]
+fn first3_product<C, K>(values: Vec<u64>, comparator: C) -> u64
+where
+    C: FnMut(u64) -> K,
+    K: Ord,
+{
+    ordered_by_count(values, comparator)[..3]
         .iter()
         .map(|(value, _)| value)
         .product()
@@ -40,10 +50,14 @@ fn cardinality<T: Hash + Copy + Eq>(values: Vec<T>) -> HashMap<T, u64> {
     result
 }
 
-fn ordered_by_count<T: Hash + Copy + Eq>(values: Vec<T>) -> Vec<(T, u64)> {
+fn ordered_by_count<T: Hash + Copy + Eq, C, K>(values: Vec<T>, mut comparator: C) -> Vec<(T, u64)>
+where
+    C: FnMut(u64) -> K,
+    K: Ord,
+{
     let cardinality = cardinality(values);
     let mut counts: Vec<_> = cardinality.into_iter().collect();
-    counts.sort_by_key(|(_, count)| Reverse(*count));
+    counts.sort_by_key(|(_, count)| comparator(*count));
     counts
 }
 
@@ -85,8 +99,13 @@ mod tests {
     }
 
     #[test]
-    pub fn top3_product_example() {
-        assert_eq!(top3_product(example()), 186276);
+    pub fn first3_product_example_top() {
+        assert_eq!(first3_product(example(), |c| Reverse(c)), 186276);
+    }
+
+    #[test]
+    pub fn first3_product_example_bottom() {
+        assert_eq!(first3_product(example(), |c| c), 193050);
     }
 
     fn example() -> Vec<u64> {
