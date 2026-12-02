@@ -1,6 +1,7 @@
 use std::{env, error::Error, fmt};
 
 mod day1;
+mod day2;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = env::args().collect();
@@ -13,6 +14,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         "day1" => {
             println!("Day 1 part 1: {}", day1::part1()?);
             println!("Day 1 part 2: {}", day1::part2()?);
+            Ok(())
+        }
+        "day2" => {
+            println!("Day 2 part 1: {}", day2::part1()?);
             Ok(())
         }
         cmd => Err(CliError::from_string(format!("Unknown command: {}", cmd)).into()),
