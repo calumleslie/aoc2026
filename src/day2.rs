@@ -1,5 +1,4 @@
-use crate::util::cardinality;
-use std::{error::Error, fs};
+use std::{cmp::Reverse, error::Error, fs};
 
 const PATTERN: &str = "roygbv";
 const LEN: usize = PATTERN.len();
@@ -22,6 +21,10 @@ impl Robot {
         self.travelled += distance(self.position, destination);
         self.position = destination;
     }
+
+    fn execute(self: &mut Self, program: impl Iterator<Item = usize>) {
+        program.for_each(|destination| self.move_to(destination));
+    }
 }
 
 pub fn part1() -> Result<usize, Box<dyn Error>> {
@@ -35,37 +38,23 @@ pub fn part2() -> Result<usize, Box<dyn Error>> {
 }
 
 fn max_distance(program: &str) -> usize {
-    // I'm sure there's a neat version of this where it's just a sort but I'm
-    // not in that headspace right now.
-    let mut available_instructions = cardinality(to_indexes(program));
+    let mut indexes: Vec<usize> = to_indexes(program).collect();
+
+    // The furthest distance is always the indexes in reverse order
+    // (with 0 treated as "high") because for each current state, the
+    // best value is itself and the next best is the element prior in
+    // the cycle, and so on. Since we always start at 0, we put 0 first
+    indexes.sort_by_key(|i| Reverse(if *i == 0 { LEN } else { *i }));
+
     let mut robot = Robot::new();
-
-    'outer: loop {
-        for index in best_indexes(robot.position) {
-            if *available_instructions.entry(index).or_default() > 0 {
-                // Yay!
-                robot.move_to(index);
-                *available_instructions.get_mut(&index).unwrap() -= 1;
-                continue 'outer;
-            }
-        }
-        // No instructions left
-        break;
-    }
-
+    robot.execute(indexes.iter().map(|i| *i));
     robot.travelled
 }
 
 fn travelled(program: &str) -> usize {
     let mut robot = Robot::new();
-
-    to_indexes(program).for_each(|destination| robot.move_to(destination));
-
+    robot.execute(to_indexes(program));
     robot.travelled
-}
-
-fn best_indexes(from: usize) -> impl Iterator<Item = usize> {
-    (0..LEN).map(move |i| (LEN + from - i) % LEN)
 }
 
 fn distance(from: usize, to: usize) -> usize {
@@ -113,6 +102,5 @@ mod tests {
         assert_eq!(max_distance("vrvbvg"), 33);
         assert_eq!(max_distance("groovyyoyo"), 55);
         assert_eq!(max_distance("roygbvroygbvroygbv"), 103);
-        panic!();
     }
 }
