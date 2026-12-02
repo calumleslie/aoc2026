@@ -1,3 +1,46 @@
-fn main() {
-    println!("Hello, world!");
+use std::{env, error::Error, fmt};
+
+mod day1;
+
+fn main() -> Result<(), Box<dyn Error>> {
+    let args: Vec<String> = env::args().collect();
+
+    if args.len() < 2 {
+        return Err(CliError::new("No command specified").into());
+    }
+
+    match args[1].as_str() {
+        "day1" => {
+            println!("Day 1 part 1: {}", day1::part1()?);
+            Ok(())
+        }
+        cmd => Err(CliError::from_string(format!("Unknown command: {}", cmd)).into()),
+    }
 }
+
+// Horrible error type I wrote in AOC 2025 and have no intention of changing now
+
+#[derive(Debug, Clone)]
+struct CliError {
+    details: String,
+}
+
+impl CliError {
+    fn new(msg: &str) -> CliError {
+        CliError {
+            details: msg.to_string(),
+        }
+    }
+
+    fn from_string(msg: String) -> CliError {
+        CliError { details: msg }
+    }
+}
+
+impl fmt::Display for CliError {
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}", self.details)
+    }
+}
+
+impl Error for CliError {}

@@ -1,0 +1,11 @@
+[
+  {
+    "label": "test",
+    "command": "cargo test",
+    "reveal": "always",
+    "reveal_target": "dock",
+    "hide": "never",
+    "shell": {"program": "fish"},
+    "save": "all",
+  },
+]
