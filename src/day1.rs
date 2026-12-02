@@ -1,5 +1,5 @@
+use crate::util::cardinality;
 use std::cmp::Reverse;
-use std::collections::HashMap;
 use std::error::Error;
 use std::fs::read_to_string;
 use std::hash::Hash;
@@ -42,20 +42,12 @@ fn parse(input: &str) -> Result<Vec<u64>, ParseIntError> {
     input.lines().map(u64::from_str).collect()
 }
 
-fn cardinality<T: Hash + Copy + Eq>(values: Vec<T>) -> HashMap<T, u64> {
-    let mut result = HashMap::new();
-    for value in values {
-        result.entry(value).and_modify(|c| *c += 1).or_insert(1);
-    }
-    result
-}
-
 fn ordered_by_count<T: Hash + Copy + Eq, C, K>(values: Vec<T>, mut comparator: C) -> Vec<(T, u64)>
 where
     C: FnMut(u64) -> K,
     K: Ord,
 {
-    let cardinality = cardinality(values);
+    let cardinality = cardinality(values.into_iter());
     let mut counts: Vec<_> = cardinality.into_iter().collect();
     counts.sort_by_key(|(_, count)| comparator(*count));
     counts
@@ -94,7 +86,7 @@ mod tests {
 
     #[test]
     pub fn cardinality_example() {
-        let counts = cardinality(example());
+        let counts = cardinality(example().into_iter());
         assert_eq!(counts[&76], 4);
     }
 

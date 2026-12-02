@@ -1,6 +1,8 @@
+use crate::util::cardinality;
 use std::{error::Error, fs};
 
 const PATTERN: &str = "roygbv";
+const LEN: usize = PATTERN.len();
 
 #[derive(Copy, Clone, Debug, PartialEq, Eq)]
 struct Robot {
@@ -27,6 +29,33 @@ pub fn part1() -> Result<usize, Box<dyn Error>> {
     Ok(travelled(program.as_str()))
 }
 
+pub fn part2() -> Result<usize, Box<dyn Error>> {
+    let program = fs::read_to_string("inputs/day2.txt")?;
+    Ok(max_distance(program.as_str()))
+}
+
+fn max_distance(program: &str) -> usize {
+    // I'm sure there's a neat version of this where it's just a sort but I'm
+    // not in that headspace right now.
+    let mut available_instructions = cardinality(to_indexes(program));
+    let mut robot = Robot::new();
+
+    'outer: loop {
+        for index in best_indexes(robot.position) {
+            if *available_instructions.entry(index).or_default() > 0 {
+                // Yay!
+                robot.move_to(index);
+                *available_instructions.get_mut(&index).unwrap() -= 1;
+                continue 'outer;
+            }
+        }
+        // No instructions left
+        break;
+    }
+
+    robot.travelled
+}
+
 fn travelled(program: &str) -> usize {
     let mut robot = Robot::new();
 
@@ -35,16 +64,18 @@ fn travelled(program: &str) -> usize {
     robot.travelled
 }
 
+fn best_indexes(from: usize) -> impl Iterator<Item = usize> {
+    (0..LEN).map(move |i| (LEN + from - i) % LEN)
+}
+
 fn distance(from: usize, to: usize) -> usize {
-    let length = PATTERN.len();
+    debug_assert!(from < LEN);
+    debug_assert!(to < LEN);
 
-    debug_assert!(from < length);
-    debug_assert!(to < length);
-
-    let distance = (PATTERN.len() + to - from) % PATTERN.len();
+    let distance = (LEN + to - from) % LEN;
 
     // We go the full cycle around if we're moving to the same point in cycle
-    if distance == 0 { length } else { distance }
+    if distance == 0 { LEN } else { distance }
 }
 
 fn to_indexes(program: &str) -> impl Iterator<Item = usize> {
@@ -74,5 +105,14 @@ mod tests {
         assert_eq!(distance(0, 1), 1);
         assert_eq!(distance(1, 4), 3);
         assert_eq!(distance(4, 4), 6);
+    }
+
+    #[test]
+    fn part2_examples() {
+        assert_eq!(max_distance("rybryb"), 32);
+        assert_eq!(max_distance("vrvbvg"), 33);
+        assert_eq!(max_distance("groovyyoyo"), 55);
+        assert_eq!(max_distance("roygbvroygbvroygbv"), 103);
+        panic!();
     }
 }
