@@ -24,6 +24,10 @@ fn main() -> Result<(), Box<dyn Error>> {
             println!("Day 2 part 2: {}", day2::part2()?);
             Ok(())
         }
+        "day3" => {
+            println!("Day 3 part 1: {}", day3::part1()?);
+            Ok(())
+        }
         cmd => Err(CliError::from_string(format!("Unknown command: {}", cmd)).into()),
     }
 }
