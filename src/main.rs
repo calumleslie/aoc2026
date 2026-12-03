@@ -2,6 +2,8 @@ use std::{env, error::Error, fmt};
 
 mod day1;
 mod day2;
+mod day3;
+mod grid;
 mod util;
 
 fn main() -> Result<(), Box<dyn Error>> {
