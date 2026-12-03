@@ -17,12 +17,12 @@ impl Robot {
         }
     }
 
-    fn move_to(self: &mut Self, destination: usize) {
+    fn move_to(&mut self, destination: usize) {
         self.travelled += distance(self.position, destination);
         self.position = destination;
     }
 
-    fn execute(self: &mut Self, program: impl Iterator<Item = usize>) {
+    fn execute(&mut self, program: impl Iterator<Item = usize>) {
         program.for_each(|destination| self.move_to(destination));
     }
 }
@@ -47,7 +47,7 @@ fn max_distance(program: &str) -> usize {
     indexes.sort_by_key(|i| Reverse(if *i == 0 { LEN } else { *i }));
 
     let mut robot = Robot::new();
-    robot.execute(indexes.iter().map(|i| *i));
+    robot.execute(indexes.iter().copied());
     robot.travelled
 }
 

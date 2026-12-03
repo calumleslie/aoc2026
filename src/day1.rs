@@ -9,7 +9,7 @@ use std::{num::ParseIntError, str::FromStr};
 pub fn part1() -> Result<u64, Box<dyn Error>> {
     let input = read("inputs/day1.txt")?;
 
-    Ok(first3_product(input, |count| Reverse(count)))
+    Ok(first3_product(input, Reverse))
 }
 
 pub fn part2() -> Result<u64, Box<dyn Error>> {
@@ -55,7 +55,7 @@ where
 
 #[cfg(test)]
 mod tests {
-    use crate::day1::*;
+    use super::*;
 
     const EXAMPLE: &str = "57
 57
