@@ -47,7 +47,7 @@ where
     }
 
     pub fn in_bounds(&self, coord: (usize, usize)) -> bool {
-        return coord.0 < self.width && coord.1 < self.height;
+        coord.0 < self.width && coord.1 < self.height
     }
 
     /// Converts coordinate to index space (without checking it)

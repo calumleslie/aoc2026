@@ -12,7 +12,7 @@ pub fn part1() -> Result<usize, Box<dyn Error>> {
 fn count_squares(grid: &Grid<char>) -> usize {
     let mut squares: usize = 0;
     for top_left in grid.all_coords() {
-        if !tree(&grid, top_left) {
+        if !tree(grid, top_left) {
             continue;
         }
 
