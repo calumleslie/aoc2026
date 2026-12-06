@@ -1,3 +1,4 @@
+use crate::vec2d::*;
 use std::fmt;
 use std::fmt::Debug;
 use std::fmt::Write;
@@ -12,8 +13,7 @@ pub struct Grid<T>
 where
     T: Copy + Clone + Eq + Debug,
 {
-    pub width: usize,
-    pub height: usize,
+    pub bounds: Bounds2D,
     content: Vec<T>,
 }
 
@@ -28,9 +28,10 @@ where
             "incorrect content length for {width}x{height} grid"
         );
 
+        let max_bound = Vec2D::new(width.try_into().unwrap(), height.try_into().unwrap());
+
         Grid {
-            width,
-            height,
+            bounds: Bounds2D::from_origin(max_bound),
             content,
         }
     }
@@ -42,34 +43,39 @@ where
         Grid::from_parts(width, height, Vec::from_fn(elements, |_| value))
     }
 
-    pub fn all_coords(&self) -> impl Iterator<Item = (usize, usize)> {
-        (0..self.content.len()).map(|i| self.idx_to_coord(i))
+    pub fn all_coords(&self) -> impl Iterator<Item = Vec2D> {
+        (0..self.content.len()).map(|i| self.coord(i))
     }
 
-    pub fn in_bounds(&self, coord: (usize, usize)) -> bool {
-        coord.0 < self.width && coord.1 < self.height
+    pub fn in_bounds(&self, coord: Vec2D) -> bool {
+        self.bounds.contains(coord)
     }
 
-    /// Converts coordinate to index space (without checking it)
-    fn idx(&self, x: usize, y: usize) -> usize {
-        let width = self.width;
-        let height = self.height;
-        assert!(
-            self.in_bounds((x, y)),
-            "({x},{y}) is out of bounds of {width}x{height} grid"
-        );
-
-        y * width + x
+    pub fn width(&self) -> i64 {
+        self.bounds.max.x
     }
 
-    fn coord_to_idx(&self, coord: (usize, usize)) -> usize {
-        self.idx(coord.0, coord.1)
+    pub fn height(&self) -> i64 {
+        self.bounds.max.y
     }
 
-    fn idx_to_coord(&self, idx: usize) -> (usize, usize) {
+    /// Converts coordinate to index space
+    fn idx(&self, coord: Vec2D) -> usize {
+        let bounds = self.bounds;
+        assert!(self.in_bounds(coord), "{coord} is out of bounds {bounds}");
+
+        // Should be safe in general due to constraints of bounds
+        (coord.y * self.width() + coord.x).try_into().unwrap()
+    }
+
+    /// Converts index to coordinate space
+    fn coord(&self, idx: usize) -> Vec2D {
         assert!(idx < self.content.len(), "index out of range");
 
-        (idx % self.width, idx / self.width)
+        let x: i64 = (idx % self.width() as usize).try_into().unwrap();
+        let y: i64 = (idx / self.width() as usize).try_into().unwrap();
+
+        Vec2D::new(x, y)
     }
 }
 
@@ -100,33 +106,53 @@ impl Grid<char> {
     }
 }
 
-impl<T> Index<(usize, usize)> for Grid<T>
+impl<T> Index<Vec2D> for Grid<T>
 where
     T: Copy + Clone + Eq + Debug,
 {
     type Output = T;
 
-    fn index(&self, coord: (usize, usize)) -> &Self::Output {
-        self.content.index(self.coord_to_idx(coord))
+    fn index(&self, coord: Vec2D) -> &Self::Output {
+        self.content.index(self.idx(coord))
     }
 }
 
-impl<T> IndexMut<(usize, usize)> for Grid<T>
+impl<T> Index<(i64, i64)> for Grid<T>
 where
     T: Copy + Clone + Eq + Debug,
 {
-    fn index_mut(&mut self, coord: (usize, usize)) -> &mut Self::Output {
-        self.content.index_mut(self.coord_to_idx(coord))
+    type Output = T;
+
+    fn index(&self, coord: (i64, i64)) -> &Self::Output {
+        &self[Vec2D::from(coord)]
+    }
+}
+
+impl<T> IndexMut<Vec2D> for Grid<T>
+where
+    T: Copy + Clone + Eq + Debug,
+{
+    fn index_mut(&mut self, coord: Vec2D) -> &mut Self::Output {
+        self.content.index_mut(self.idx(coord))
+    }
+}
+
+impl<T> IndexMut<(i64, i64)> for Grid<T>
+where
+    T: Copy + Clone + Eq + Debug,
+{
+    fn index_mut(&mut self, coord: (i64, i64)) -> &mut Self::Output {
+        &mut self[Vec2D::from(coord)]
     }
 }
 
 impl fmt::Display for Grid<char> {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        writeln!(f, "Grid: {}x{} [", self.width, self.height)?;
-        for y in 0..self.height {
+        writeln!(f, "Grid: {}x{} [", self.width(), self.height())?;
+        for y in 0..self.height() {
             write!(f, "  ")?;
-            for x in 0..self.width {
-                f.write_char(self[(x, y)])?;
+            for x in 0..self.width() {
+                f.write_char(self[Vec2D::new(x, y)])?;
             }
             f.write_char('\n')?;
         }
@@ -144,7 +170,7 @@ mod tests {
 
         for x in 0..2 {
             for y in 0..3 {
-                assert_eq!(grid[(x, y)], 'x');
+                assert_eq!(grid[Vec2D::new(x, y)], 'x');
             }
         }
     }
@@ -156,7 +182,7 @@ mod tests {
     }
 
     #[test]
-    #[should_panic = "(2,1) is out of bounds of 2x3 grid"]
+    #[should_panic = "(2, 1) is out of bounds ((0, 0)..(2, 3))"]
     fn index_width_out_of_range_panics() {
         let grid = Grid::new(2, 3, 'x');
 
@@ -164,7 +190,7 @@ mod tests {
     }
 
     #[test]
-    #[should_panic = "(1,3) is out of bounds of 2x3 grid"]
+    #[should_panic = "(1, 3) is out of bounds ((0, 0)..(2, 3))"]
     fn index_height_out_of_range_panics() {
         let grid = Grid::new(2, 3, 'x');
 
@@ -196,8 +222,8 @@ mod tests {
 
         for x in 0..100 {
             for y in 0..100 {
-                let coord = (x, y);
-                assert_eq!(coord, grid.idx_to_coord(grid.coord_to_idx(coord)))
+                let coord: Vec2D = (x, y).into();
+                assert_eq!(coord, grid.coord(grid.idx(coord)))
             }
         }
     }
@@ -212,7 +238,7 @@ mod tests {
 
         for x in 0..100 {
             for y in 0..100 {
-                assert!(coords.contains(&(x, y)));
+                assert!(coords.contains(&(x, y).into()));
             }
         }
     }

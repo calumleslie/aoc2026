@@ -1,4 +1,5 @@
 use crate::grid::Grid;
+use crate::vec2d::Vec2D;
 use std::cmp::min;
 use std::error::Error;
 use std::fs;
@@ -16,7 +17,7 @@ fn count_squares(grid: &Grid<char>) -> usize {
             continue;
         }
 
-        let max_size = min(grid.width - top_left.0, grid.height - top_left.1);
+        let max_size = min(grid.width() - top_left.x, grid.height() - top_left.y);
 
         for size in 1..max_size {
             if other_corners(top_left, size).iter().all(|c| tree(grid, *c)) {
@@ -27,15 +28,16 @@ fn count_squares(grid: &Grid<char>) -> usize {
     squares
 }
 
-fn other_corners(top_left: (usize, usize), size: usize) -> [(usize, usize); 3] {
+fn other_corners(top_left: Vec2D, size: i64) -> [Vec2D; 3] {
     assert!(size > 0);
-    let (x1, y1) = top_left;
-    let x2 = x1 + size;
-    let y2 = y1 + size;
-    [(x1, y2), (x2, y1), (x2, y2)]
+    [
+        top_left + Vec2D::new(0, size),
+        top_left + Vec2D::new(size, 0),
+        top_left + Vec2D::new(size, size),
+    ]
 }
 
-fn tree(grid: &Grid<char>, coord: (usize, usize)) -> bool {
+fn tree(grid: &Grid<char>, coord: Vec2D) -> bool {
     grid[coord] == '#'
 }
 
