@@ -5,6 +5,7 @@ mod day2;
 mod day3;
 mod grid;
 mod util;
+mod vec2d;
 
 fn main() -> Result<(), Box<dyn Error>> {
     let args: Vec<String> = env::args().collect();
