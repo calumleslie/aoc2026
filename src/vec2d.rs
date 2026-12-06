@@ -26,7 +26,7 @@ impl Vec2D {
     }
 
     pub fn rotate90(&self) -> Self {
-        Vec2D::new(self.y * -1, self.x)
+        Vec2D::new(-self.y, self.x)
     }
 }
 

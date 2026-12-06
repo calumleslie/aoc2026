@@ -107,9 +107,9 @@ impl Square {
     }
 
     fn translate(&self, distance: Vec2D) -> Square {
-        return Square {
+        Square {
             corners: self.corners.map(|corner| corner + distance),
-        };
+        }
     }
 }
 
