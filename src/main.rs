@@ -3,6 +3,7 @@ use std::{env, error::Error, fmt};
 mod day1;
 mod day2;
 mod day3;
+mod day4;
 mod grid;
 mod util;
 mod vec2d;
@@ -28,6 +29,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         "day3" => {
             println!("Day 3 part 1: {}", day3::part1()?);
             println!("Day 3 part 2: {}", day3::part2()?);
+            Ok(())
+        }
+        "day4" => {
+            println!("Day 4 part 1: {}", day4::part1()?);
             Ok(())
         }
         cmd => Err(CliError::from_string(format!("Unknown command: {}", cmd)).into()),
