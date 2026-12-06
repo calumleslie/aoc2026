@@ -24,6 +24,10 @@ impl Vec2D {
     pub fn zero() -> Self {
         Vec2D::new(0, 0)
     }
+
+    pub fn rotate90(&self) -> Self {
+        Vec2D::new(self.y * -1, self.x)
+    }
 }
 
 impl Display for Vec2D {
@@ -89,6 +93,15 @@ mod tests {
     fn vec2d_add() {
         assert_eq!(Vec2D::new(1, 3) + Vec2D::new(3, 1), Vec2D::new(4, 4));
         assert_eq!(Vec2D::new(-1, 3) + Vec2D::new(-3, -1), Vec2D::new(-4, 2));
+    }
+
+    #[test]
+    fn vec2d_rotate90() {
+        // Remember that Y is down in our coordinate system
+        assert_eq!(Vec2D::new(5, 1).rotate90(), Vec2D::new(-1, 5));
+        assert_eq!(Vec2D::new(-1, 5).rotate90(), Vec2D::new(-5, -1));
+        assert_eq!(Vec2D::new(-5, -1).rotate90(), Vec2D::new(1, -5));
+        assert_eq!(Vec2D::new(1, -5).rotate90(), Vec2D::new(5, 1));
     }
 
     #[test]
