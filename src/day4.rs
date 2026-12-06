@@ -22,6 +22,14 @@ pub fn part1() -> Result<usize, Box<dyn Error>> {
     Ok(result)
 }
 
+pub fn part2() -> Result<usize, Box<dyn Error>> {
+    let input = fs::read_to_string("inputs/day4.txt")?;
+    let input = input.replace("\n", "");
+
+    let requirements = Requirement::parse(input.as_str());
+    Ok(min_seq_length(requirements))
+}
+
 fn min_seq_length(requirements: Vec<Requirement>) -> usize {
     if requirements.is_empty() {
         return 1;
