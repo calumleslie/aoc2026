@@ -10,7 +10,14 @@ pub fn part1() -> Result<usize, Box<dyn Error>> {
     let input = fs::read_to_string("inputs/day5.txt")?;
     let ops = Op::parse(input.as_str());
 
-    Ok(all_results(ops, 3).iter().sum())
+    Ok(all_results(ops, 3, Op::apply).iter().sum())
+}
+
+pub fn part2() -> Result<usize, Box<dyn Error>> {
+    let input = fs::read_to_string("inputs/day5.txt")?;
+    let ops = Op::parse(input.as_str());
+
+    Ok(all_results(ops, usize::MAX, apply_op_4digit).iter().sum())
 }
 
 /// Hell mend you if you put a number higher than 9 in any of these
@@ -102,7 +109,10 @@ impl Op {
     }
 }
 
-fn all_results(ops: Vec<Op>, max_len: usize) -> HashSet<usize> {
+fn all_results<A>(ops: Vec<Op>, max_len: usize, apply_op: A) -> HashSet<usize>
+where
+    A: Fn(&Op, usize) -> usize,
+{
     let mut seen: HashSet<usize> = HashSet::new();
     // (value, depth); breadth-first search so should always encounter
     // earliest depth first
@@ -117,7 +127,7 @@ fn all_results(ops: Vec<Op>, max_len: usize) -> HashSet<usize> {
         }
 
         for op in &ops {
-            let next = op.apply(curr);
+            let next = apply_op(op, curr); //op.apply(curr);
             if seen.insert(next) {
                 to_check.push_back((next, depth + 1));
             }
@@ -131,6 +141,12 @@ fn match_to_num(m: Match) -> usize {
     usize::from_str(m.as_str()).unwrap()
 }
 
+fn apply_op_4digit(op: &Op, val: usize) -> usize {
+    let result = op.apply(val);
+
+    if result > 9999 { val } else { result }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -139,7 +155,20 @@ mod tests {
     fn sum_all_programs_from_examples() {
         let ops = Op::parse("[9] [*9] [/2] [1->9] [oct] [bksp]");
         println!("{ops:?}");
-        assert_eq!(all_results(ops, 3).iter().sum::<usize>(), 4268);
+        assert_eq!(all_results(ops, 3, Op::apply).iter().sum::<usize>(), 4268);
+    }
+
+    #[test]
+    fn sum_all_possible_4digit_programs_from_examples() {
+        let ops = Op::parse("[9] [*9] [/2] [1->9] [oct] [bksp]");
+        println!("{ops:?}");
+
+        assert_eq!(
+            all_results(ops, usize::MAX, apply_op_4digit)
+                .iter()
+                .sum::<usize>(),
+            35332647
+        );
     }
 
     #[test]
