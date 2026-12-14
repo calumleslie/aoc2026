@@ -1,7 +1,7 @@
-use crate::util::permutations_with_replacement;
 use regex::Match;
 use regex::regex;
 use std::collections::HashSet;
+use std::collections::VecDeque;
 use std::error::Error;
 use std::fs;
 use std::str::FromStr;
@@ -10,7 +10,7 @@ pub fn part1() -> Result<usize, Box<dyn Error>> {
     let input = fs::read_to_string("inputs/day5.txt")?;
     let ops = Op::parse(input.as_str());
 
-    Ok(sum_all_programs_from(ops, 3))
+    Ok(all_results(ops, 3).iter().sum())
 }
 
 /// Hell mend you if you put a number higher than 9 in any of these
@@ -94,7 +94,6 @@ impl Op {
             let val = remaining % 10;
             let to_use = if val == from { to } else { val };
             result += to_use * col;
-            println!("{val}, {remaining}, {col}, {result}");
             remaining = remaining / 10;
 
             col *= 10;
@@ -103,20 +102,29 @@ impl Op {
     }
 }
 
-fn sum_all_programs_from(ops: Vec<Op>, max_len: usize) -> usize {
-    let result_set: HashSet<_> = (0..=max_len)
-        .flat_map(|len| permutations_with_replacement(&ops, len))
-        .map(|program| run_program(&program))
-        .collect();
+fn all_results(ops: Vec<Op>, max_len: usize) -> HashSet<usize> {
+    let mut seen: HashSet<usize> = HashSet::new();
+    // (value, depth); breadth-first search so should always encounter
+    // earliest depth first
+    let mut to_check: VecDeque<(usize, usize)> = VecDeque::new();
+    to_check.push_back((0, 0));
+    seen.insert(0);
 
-    result_set.iter().sum()
-}
+    while let Some((curr, depth)) = to_check.pop_front() {
+        if depth == max_len {
+            // Don't descend further
+            continue;
+        }
 
-fn run_program(instructions: &[Op]) -> usize {
-    let mut result = 0usize;
-    instructions.iter().for_each(|op| result = op.apply(result));
-    println!("{result}: {instructions:?}");
-    result
+        for op in &ops {
+            let next = op.apply(curr);
+            if seen.insert(next) {
+                to_check.push_back((next, depth + 1));
+            }
+        }
+    }
+
+    seen
 }
 
 fn match_to_num(m: Match) -> usize {
@@ -131,7 +139,7 @@ mod tests {
     fn sum_all_programs_from_examples() {
         let ops = Op::parse("[9] [*9] [/2] [1->9] [oct] [bksp]");
         println!("{ops:?}");
-        assert_eq!(sum_all_programs_from(ops, 3), 4268);
+        assert_eq!(all_results(ops, 3).iter().sum::<usize>(), 4268);
     }
 
     #[test]
@@ -160,12 +168,12 @@ mod tests {
         assert_program_result("[9][9][9]", 999);
     }
 
-    fn assert_program_result(program_str: &str, result: usize) {
-        assert_eq!(
-            run_program(&Op::parse(program_str)),
-            result,
-            "Unexpected result from {program_str}"
-        );
+    fn assert_program_result(program_str: &str, expected: usize) {
+        let mut result = 0usize;
+        let instructions = Op::parse(program_str);
+        instructions.iter().for_each(|op| result = op.apply(result));
+        println!("{result}: {instructions:?}");
+        assert_eq!(result, expected, "Unexpected result from {program_str}");
     }
 
     #[test]
