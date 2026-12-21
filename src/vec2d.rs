@@ -1,7 +1,7 @@
 use std::{
     fmt::{self, Display},
     marker::PhantomData,
-    ops::Add,
+    ops::{Add, Sub},
 };
 
 // PhantomData use is just to avoid callers skipping new :)
@@ -40,6 +40,13 @@ impl Add for Vec2D {
     type Output = Self;
     fn add(self, rhs: Self) -> Self {
         Self::new(self.x.strict_add(rhs.x), self.y.strict_add(rhs.y))
+    }
+}
+
+impl Sub for Vec2D {
+    type Output = Self;
+    fn sub(self, rhs: Self) -> Self {
+        Self::new(self.x.strict_sub(rhs.x), self.y.strict_sub(rhs.y))
     }
 }
 
