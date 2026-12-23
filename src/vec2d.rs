@@ -32,7 +32,7 @@ impl Vec2D {
 
 impl Display for Vec2D {
     fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "({}, {})", self.x, self.y)
+        write!(f, "({},{})", self.x, self.y)
     }
 }
 

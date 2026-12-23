@@ -182,7 +182,7 @@ mod tests {
     }
 
     #[test]
-    #[should_panic = "(2, 1) is out of bounds ((0, 0)..(2, 3))"]
+    #[should_panic = "(2,1) is out of bounds ((0,0)..(2,3))"]
     fn index_width_out_of_range_panics() {
         let grid = Grid::new(2, 3, 'x');
 
@@ -190,7 +190,7 @@ mod tests {
     }
 
     #[test]
-    #[should_panic = "(1, 3) is out of bounds ((0, 0)..(2, 3))"]
+    #[should_panic = "(1,3) is out of bounds ((0,0)..(2,3))"]
     fn index_height_out_of_range_panics() {
         let grid = Grid::new(2, 3, 'x');
 
