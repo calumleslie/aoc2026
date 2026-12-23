@@ -61,9 +61,9 @@ impl Op {
                 Op::Div(match_to_num(num))
             } else if let (Some(rep1), Some(rep2)) = (capture.name("rep1"), capture.name("rep2")) {
                 Op::Rep(match_to_num(rep1), match_to_num(rep2))
-            } else if let Some(_) = capture.name("oct") {
+            } else if capture.name("oct").is_some() {
                 Op::Oct
-            } else if let Some(_) = capture.name("bksp") {
+            } else if capture.name("bksp").is_some() {
                 Op::Bksp
             } else {
                 // I claim
@@ -81,7 +81,7 @@ impl Op {
             Op::Rep(from, to) => Self::apply_rep(from, to, current),
             Op::Oct => {
                 let octal = format!("{current:o}");
-                usize::from_str_radix(octal.as_str(), 10).unwrap()
+                usize::from_str(octal.as_str()).unwrap()
             }
             Op::Bksp => current / 10,
         }
@@ -101,7 +101,7 @@ impl Op {
             let val = remaining % 10;
             let to_use = if val == from { to } else { val };
             result += to_use * col;
-            remaining = remaining / 10;
+            remaining /= 10;
 
             col *= 10;
         }

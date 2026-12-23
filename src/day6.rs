@@ -55,7 +55,7 @@ pub fn part2() -> Result<Vec2D, Box<dyn Error>> {
     Ok(oriented.locate(2026) + offset)
 }
 
-fn nearest_depth(depth_map: &HashMap<u32, usize>, allowed_nodes: &Vec<u32>) -> usize {
+fn nearest_depth(depth_map: &HashMap<u32, usize>, allowed_nodes: &[u32]) -> usize {
     let nearest = allowed_nodes
         .iter()
         .min_by_key(|node| depth_map[node])
@@ -327,11 +327,7 @@ impl Orientation {
 
         // Find the corners, A1B1 is an arbitrary one and the others are
         // defined relative to it
-        let top_left = *nodes
-            .iter()
-            .filter(|node| is_corner(&graph, **node))
-            .next()
-            .unwrap();
+        let top_left = *nodes.iter().find(|node| is_corner(&graph, **node)).unwrap();
 
         let [top_right, bottom_left] = find_adjacent_corners(&graph, &perimeter, top_left);
         let [other1, other2] = find_adjacent_corners(&graph, &perimeter, top_right);
@@ -343,7 +339,7 @@ impl Orientation {
         let bottom = find_edge(&graph, &perimeter, top_right, bottom_right);
 
         Self {
-            graph: graph,
+            graph,
             left,
             right,
             top,
