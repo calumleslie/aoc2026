@@ -6,6 +6,7 @@ mod day3;
 mod day4;
 mod day5;
 mod day6;
+mod day7;
 mod grid;
 mod util;
 mod vec2d;
@@ -46,6 +47,10 @@ fn main() -> Result<(), Box<dyn Error>> {
         "day6" => {
             println!("Day 6 part 1: {}", day6::part1()?);
             println!("Day 6 part 2: {}", day6::part2()?);
+            Ok(())
+        }
+        "day7" => {
+            println!("Day 7 part 1: {}", day7::part1()?);
             Ok(())
         }
         cmd => Err(CliError::from_string(format!("Unknown command: {}", cmd)).into()),
