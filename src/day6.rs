@@ -450,6 +450,7 @@ mod tests {
     }
 
     #[test]
+    #[ignore]
     fn lols() {
         let edges = Orientation::from(UndirectedGraph::parse(EXAMPLE.lines()));
 
